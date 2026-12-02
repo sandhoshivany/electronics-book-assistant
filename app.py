@@ -227,6 +227,11 @@ def render_evaluation_tab() -> None:
     st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
 
+def _select_example(example_text: str) -> None:
+    """Populate the question input when an example button is clicked."""
+    st.session_state["question_input"] = example_text
+
+
 def main() -> None:
     render_sidebar()
 
@@ -238,6 +243,8 @@ def main() -> None:
 
     if "history" not in st.session_state:
         st.session_state.history = []
+    if "question_input" not in st.session_state:
+        st.session_state.question_input = ""
 
     tab_chat, tab_eval = st.tabs(["Ask the Textbooks", "Evaluation Results"])
 
@@ -249,27 +256,32 @@ def main() -> None:
                 "Calculate the current when a 9 V battery powers a 40 Ω resistor.",
                 "How does a depletion region form at a PN junction?",
             ]
-            for col, ex in zip(ex_cols, examples):
-                if col.button(ex, width="stretch"):
-                    st.session_state.pending_question = ex
+            for idx, (col, ex) in enumerate(zip(ex_cols, examples)):
+                col.button(
+                    ex,
+                    key=f"example_btn_{idx}",
+                    width="stretch",
+                    on_click=_select_example,
+                    args=(ex,),
+                )
 
-        default_q = st.session_state.pop("pending_question", "")
         with st.form("ask_form", clear_on_submit=True):
             question_input = st.text_input(
                 "Ask a theoretical or numerical electronics question:",
-                value=default_q,
+                key="question_input",
                 placeholder="e.g., What is Kirchhoff's Voltage Law? or Calculate current for 12 V and 470 Ω",
             )
             submitted = st.form_submit_button("Ask", type="primary")
 
         if submitted:
-            if not question_input.strip():
+            query_text = (question_input or "").strip()
+            if not query_text:
                 st.warning("Please enter a valid electronics question before submitting.")
             else:
                 try:
                     pipeline = load_pipeline()
                     with st.spinner("Searching textbooks and verifying evidence..."):
-                        response: AssistantResponse = pipeline.ask(question_input.strip())
+                        response: AssistantResponse = pipeline.ask(query_text)
                     st.session_state.history.append(response)
                 except FileNotFoundError as exc:
                     st.error(
