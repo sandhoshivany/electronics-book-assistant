@@ -1,0 +1,46 @@
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+
+# Textbook PDFs (must NEVER be committed to Git)
+data/raw/*.pdf
+data/raw/**/*.pdf
+!data/raw/.gitkeep
+
+# Intermediate and extracted textbook datasets (rebuilt from local PDFs)
+data/processed/pages.jsonl
+data/processed/chunks.jsonl
+
+# Locally generated indexes and large binary artifacts
+indexes/*
+!indexes/.gitkeep
+*.faiss
+*.pkl
+*.npy
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
